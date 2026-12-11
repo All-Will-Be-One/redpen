@@ -1,9 +1,15 @@
 # redpen
 
 > Personal fork of [12og3r/redpen](https://github.com/12og3r/redpen).
-> Codex plugin version `0.4.5-fork.2` translates Chinese prompts directly into idiomatic English
+> Codex plugin version `0.4.5-fork.3` translates Chinese prompts directly into idiomatic English
 > and keeps scoring and corrections for English prompts when practising English.
 > Desktop feedback uses plain text, and terminal corrections retain their colors.
+> Desktop messages longer than three lines or 160 display columns in total show a short
+> preview and the path to the full response. On macOS, use **⌘⇧G** in Finder and
+> paste the path to open it. To hide desktop feedback banners, add
+> `REDPEN_DESKTOP_BANNER=off` to `~/.codex/redpen.config`. In that mode every
+> desktop response is saved as a private text file. Files live in
+> `~/Library/Caches/Redpen` on macOS, or `$XDG_CACHE_HOME/Redpen` when set.
 > This fork includes the native multiline fix from
 > [upstream PR #32](https://github.com/12og3r/redpen/pull/32) and skips interactive
 > question-answer envelopes ([upstream issue #33](https://github.com/12og3r/redpen/issues/33)).

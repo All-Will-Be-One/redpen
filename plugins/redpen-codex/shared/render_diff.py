@@ -11,6 +11,8 @@ Env:
   REDPEN_OUTPUT    — "structured" to print UI-friendly JSON instead of systemMessage
 """
 import json, os, re, difflib, struct, sys
+from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 ANSI_RE = re.compile(r"\033\[[0-9;]*m")
 
@@ -55,6 +57,35 @@ def visual_width(s):
         else:
             n += 1
     return n
+
+def desktop_response(message):
+    hidden = os.environ.get("REDPEN_DESKTOP_BANNER", "").strip().lower() == "off"
+    if not hidden and len(message.splitlines()) <= 3 and visual_width(message.expandtabs()) <= 160:
+        return {"systemMessage": message}
+
+    default_cache = Path.home() / ("Library/Caches" if sys.platform == "darwin" else ".cache")
+    directory = Path(os.environ.get("XDG_CACHE_HOME") or default_cache) / "Redpen"
+    preview = " ".join(message.split())[:56].rstrip()
+    try:
+        directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+        with NamedTemporaryFile(mode="w", encoding="utf-8", dir=directory,
+                                prefix="feedback-", suffix=".txt", delete=False) as report:
+            report.write(message)
+        path = Path(report.name)
+    except OSError:
+        if hidden:
+            print("Redpen could not save desktop feedback.", file=sys.stderr)
+            return {}
+        return {"systemMessage": preview + "…\nFull feedback could not be saved."}
+
+    if hidden:
+        return {}
+    try:
+        path = Path("~") / path.relative_to(Path.home())
+    except ValueError:
+        pass
+    return {"systemMessage": f"{preview}…\nFull text: {path}"}
+
 
 def terminal_width(default=80):
     # Prefer the caller-provided COLUMNS — the bash hook detects the real
@@ -177,6 +208,8 @@ if language == "english":
         if os.environ.get("REDPEN_OUTPUT", "").strip().lower() == "structured":
             result = {"status": "ok", "mode": "translation", "language": language,
                       "rewrite": translation, "nativeStyleLabel": "", "nativeStyle": "", "diff": []}
+        elif "--codex-hook" in sys.argv[1:] and not terminal_hook():
+            result = desktop_response(translation)
         else:
             result = {"systemMessage": translation}
         print(json.dumps(result, ensure_ascii=False))
@@ -229,7 +262,7 @@ if m:
         message = f"[{score}] {body.rstrip()}".rstrip()
         if hint.strip():
             message += "\n" + hint_label + "\n" + hint.rstrip()
-        print(json.dumps({"systemMessage": message}, ensure_ascii=False))
+        print(json.dumps(desktop_response(message), ensure_ascii=False))
         raise SystemExit
 
     # Skip diff when score is 0 — the original was a different language, so

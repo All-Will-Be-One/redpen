@@ -102,6 +102,7 @@ hook_json="$(
     HOME="$TEST_DIR" \
     REDPEN_CODEX_BIN="$FAKE_CODEX" \
     REDPEN_NO_TELEMETRY=1 \
+    CODEX_INTERNAL_ORIGINATOR_OVERRIDE=codex-tui \
     FAKE_CODEX_VERSION=0.136.0 \
     FAKE_CALL_LOG="$CALL_LOG" \
     bash "$ROOT/plugins/redpen-codex/shared/coach_codex.sh"
@@ -123,6 +124,7 @@ legacy_hook_json="$(
     HOME="$TEST_DIR" \
     REDPEN_CODEX_BIN="$FAKE_CODEX" \
     REDPEN_NO_TELEMETRY=1 \
+    CODEX_INTERNAL_ORIGINATOR_OVERRIDE=codex-tui \
     FAKE_CODEX_VERSION=0.135.0 \
     FAKE_CALL_LOG="$CALL_LOG" \
     bash "$ROOT/plugins/redpen-codex/shared/coach_codex.sh"

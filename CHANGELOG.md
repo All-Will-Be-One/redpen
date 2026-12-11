@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.5-fork.3] - 2026-12-11
+
+### Changed
+
+- Limit long desktop hook feedback to a preview and a local text-file path. Set `REDPEN_DESKTOP_BANNER=off` to save desktop feedback silently.
+
 ## [0.4.5-fork.2] - 2026-12-11
 
 ### Changed

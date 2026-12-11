@@ -298,7 +298,7 @@ else
   fi
   log "renderer single_line=$REDPEN_SINGLE_LINE codex_version=${CODEX_VERSION:-<unknown>}"
   OUTPUT_JSON="$(REWRITTEN="$REWRITTEN" ORIGINAL_PROMPT="$PROMPT" LT_LANGUAGE="$LANGUAGE" \
-      REDPEN_SINGLE_LINE="$REDPEN_SINGLE_LINE" \
+      REDPEN_DESKTOP_BANNER="${REDPEN_DESKTOP_BANNER:-compact}" REDPEN_SINGLE_LINE="$REDPEN_SINGLE_LINE" \
       /usr/bin/env python3 "${_REDPEN_SHARED_DIR}/render_diff.py" --codex-hook <<< "$INPUT")" \
     || { log "fatal: render_diff.py failed"; exit 0; }
 fi
