@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.5-fork.2] - 2026-12-11
+
+### Changed
+
+- In English practice mode, Chinese prompts go directly to an idiomatic English translation. English prompts retain scoring, corrections, and the optional native-style suggestion.
+- Codex desktop hook messages use plain text. Terminal corrections keep their colored diffs.
+
 ## [0.4.5-fork.1] - 2026-10-09
 
 Personal fork release of the Codex plugin; other plugin and launcher versions are unchanged.

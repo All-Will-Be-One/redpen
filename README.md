@@ -1,7 +1,10 @@
 # redpen
 
 > Personal fork of [12og3r/redpen](https://github.com/12og3r/redpen).
-> Codex plugin version `0.4.5-fork.1` includes the native multiline fix from
+> Codex plugin version `0.4.5-fork.2` translates Chinese prompts directly into idiomatic English
+> and keeps scoring and corrections for English prompts when practising English.
+> Desktop feedback uses plain text, and terminal corrections retain their colors.
+> This fork includes the native multiline fix from
 > [upstream PR #32](https://github.com/12og3r/redpen/pull/32) and skips interactive
 > question-answer envelopes ([upstream issue #33](https://github.com/12og3r/redpen/issues/33)).
 > Original authorship and license are preserved. The instructions below otherwise
