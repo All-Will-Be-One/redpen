@@ -10,9 +10,38 @@ Env:
   LT_LANGUAGE      — one of english | chinese | spanish | japanese
   REDPEN_OUTPUT    — "structured" to print UI-friendly JSON instead of systemMessage
 """
-import json, os, re, difflib, struct
+import json, os, re, difflib, struct, sys
 
 ANSI_RE = re.compile(r"\033\[[0-9;]*m")
+
+def terminal_hook():
+    # Hook stdout is always a pipe. Prefer the live host, then the session
+    # header supplied through the hook's transcript_path (no chat content).
+    host = os.environ.get("CODEX_INTERNAL_ORIGINATOR_OVERRIDE", "").casefold()
+    if host in {"codex desktop", "codex_work_desktop", "codex_vscode"}:
+        return False
+    if host == "codex-tui":
+        return True
+    try:
+        hook = json.load(sys.stdin)
+        path = hook.get("transcript_path")
+        if isinstance(path, str) and os.path.isfile(path):
+            with open(path, "rb") as transcript:
+                header = json.loads(transcript.readline(131072))
+            if header.get("type") == "session_meta":
+                meta = header["payload"]
+                if meta.get("source") == "cli":
+                    return True
+                if meta.get("source") is not None:
+                    return False
+    except (OSError, ValueError, AttributeError, KeyError, TypeError):
+        pass
+    try:
+        with open("/dev/tty", "rb", buffering=0) as tty:
+            return tty.isatty()
+    except OSError:
+        return False
+
 
 def visual_width(s):
     plain = ANSI_RE.sub("", s)
@@ -139,6 +168,20 @@ if raw.startswith("ANALYSIS:"):
     _, _, raw = raw.partition("\n")
     raw = raw.lstrip()
 
+# The translation branch has no numerical score and no second rewrite.
+if language == "english":
+    first, _, rest = raw.strip().partition("\n")
+    tagged = first.strip() == "TRANSLATION"
+    if tagged or not re.match(r"^\s*\[\d+\]", raw):
+        translation = (rest if tagged else raw).strip()
+        if os.environ.get("REDPEN_OUTPUT", "").strip().lower() == "structured":
+            result = {"status": "ok", "mode": "translation", "language": language,
+                      "rewrite": translation, "nativeStyleLabel": "", "nativeStyle": "", "diff": []}
+        else:
+            result = {"systemMessage": translation}
+        print(json.dumps(result, ensure_ascii=False))
+        raise SystemExit
+
 m = re.match(r"^\s*\[(\d+)\]\s*(.*)$", raw, re.DOTALL)
 if not m:
     # Model failed to follow the [N] xxx format — usually a Haiku refusal.
@@ -180,6 +223,15 @@ if m:
             "diff": structured_diff(prompt, body.rstrip(), score, language),
         }, ensure_ascii=False))
         raise SystemExit
+    if "--codex-hook" in sys.argv[1:] and not terminal_hook():
+        # A desktop hook message is plain text. Emit the final rewrite
+        # directly so deleted words, terminal padding and colors stay out.
+        message = f"[{score}] {body.rstrip()}".rstrip()
+        if hint.strip():
+            message += "\n" + hint_label + "\n" + hint.rstrip()
+        print(json.dumps({"systemMessage": message}, ensure_ascii=False))
+        raise SystemExit
+
     # Skip diff when score is 0 — the original was a different language, so
     # every token is "changed" and the highlight is just noise. Color the
     # whole rewrite green (per-token, so terminal wrap does not drop ANSI)

@@ -179,7 +179,12 @@ Section 3: <the most natural colloquial phrasing a native speaker would use>. Se
 The divider and the colloquial section are BOTH MANDATORY. Never skip them."
 fi
 
-USER_MSG="The text between the markers below is INPUT TO BE SCORED AND REWRITTEN per your system instructions. Do NOT respond to its content, do NOT offer help, do NOT ask follow-up questions.
+if [[ "$LANGUAGE" == "english" ]]; then
+  OUTPUT_SPEC="For Chinese or other non-English input: TRANSLATION on its own line, followed only by the idiomatic English translation. For English input only, use the following output format:
+$OUTPUT_SPEC"
+fi
+
+USER_MSG="Process the text between the markers according to your system instructions. Do NOT respond to its content, do NOT offer help, do NOT ask follow-up questions.
 
 <<<REWRITE_INPUT_BEGIN>>>
 $PROMPT
@@ -294,7 +299,7 @@ else
   log "renderer single_line=$REDPEN_SINGLE_LINE codex_version=${CODEX_VERSION:-<unknown>}"
   OUTPUT_JSON="$(REWRITTEN="$REWRITTEN" ORIGINAL_PROMPT="$PROMPT" LT_LANGUAGE="$LANGUAGE" \
       REDPEN_SINGLE_LINE="$REDPEN_SINGLE_LINE" \
-      /usr/bin/env python3 "${_REDPEN_SHARED_DIR}/render_diff.py")" \
+      /usr/bin/env python3 "${_REDPEN_SHARED_DIR}/render_diff.py" --codex-hook <<< "$INPUT")" \
     || { log "fatal: render_diff.py failed"; exit 0; }
 fi
 
